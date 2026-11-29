@@ -14,7 +14,7 @@ if (!login || !allowed.includes(group)) {
   process.exit(1);
 }
 
-const file = path.join(__dirname, 'data', 'users.json');
+const file = path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'users.json');
 if (!fs.existsSync(file)) {
   console.error('Файл не найден:', file);
   process.exit(1);

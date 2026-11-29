@@ -15,7 +15,6 @@ const { createHash, randomUUID } = require('crypto');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { gunzipSync } = require('node:zlib');
 
 const PORT = Number(process.env.PORT) || 8787;
 const JWT_SECRET = process.env.JWT_SECRET || '';
@@ -65,18 +64,10 @@ const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(AVATAR_DIR)) fs.mkdirSync(AVATAR_DIR, { recursive: true });
 if (!fs.existsSync(USERS_FILE)) {
-  const importValue = process.env.GRAPHITE_USERS_IMPORT;
-  if (importValue) {
-    const users = JSON.parse(gunzipSync(Buffer.from(importValue, 'base64'), { maxOutputLength: 16 * 1024 * 1024 }).toString('utf8'));
-    if (!Array.isArray(users) || users.length === 0 || users.some(user => !user || typeof user.login !== 'string' || typeof user.passwordHash !== 'string')) {
-      throw new Error('Invalid user database import.');
-    }
-    saveUsers(users);
-  } else if (process.env.RAILWAY_VOLUME_MOUNT_PATH) {
+  if (process.env.RAILWAY_VOLUME_MOUNT_PATH) {
     throw new Error('User database is missing on the Railway volume.');
-  } else {
-    fs.writeFileSync(USERS_FILE, '[]', 'utf8');
   }
+  fs.writeFileSync(USERS_FILE, '[]', 'utf8');
 }
 if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, '[]', 'utf8');
 
